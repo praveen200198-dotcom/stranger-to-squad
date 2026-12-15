@@ -1,10 +1,10 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-export default function BookingPage() {
+function BookingForm() {
   const searchParams = useSearchParams();
 
   const [trips, setTrips] = useState([]);
@@ -393,6 +393,7 @@ export default function BookingPage() {
                   <p className="text-sm text-white/50">
                     Price per traveller
                   </p>
+
                   <p className="mt-1 text-2xl font-black">
                     ₹{Number.isFinite(price) ? price.toLocaleString("en-IN") : "TBA"}
                   </p>
@@ -402,6 +403,7 @@ export default function BookingPage() {
                   <p className="text-sm text-white/50">
                     Advance (30%) estimate
                   </p>
+
                   <p className="mt-1 text-2xl font-black text-[#f28c28]">
                     ₹{advanceAmount.toLocaleString("en-IN")}
                   </p>
@@ -493,5 +495,20 @@ function Field({ label, children }) {
       </label>
       {children}
     </div>
+  );
+}
+
+// Suspense wrapper fixes Next.js prerender error caused by useSearchParams()
+export default function BookingPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-[#0b1424] text-white">
+          Loading booking page...
+        </main>
+      }
+    >
+      <BookingForm />
+    </Suspense>
   );
 }
