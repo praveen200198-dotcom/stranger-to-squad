@@ -127,14 +127,30 @@ export async function GET(request) {
 }
 
 // ================================================
-// POST - CREATE BOOKING OR TRIP
-// Public: Booking
-// Admin: Create trip
+// POST - NEWSLETTER / BOOKING / TRIP
 // ================================================
 
 export async function POST(request) {
   try {
     const data = await request.json();
+
+    // NEWSLETTER SUBSCRIPTION - PUBLIC
+    // Must run before booking validation.
+
+    if (data.action === "subscribeNewsletter") {
+      const email = String(data.email || "").trim().toLowerCase();
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return errorResponse("Please enter a valid email address");
+      }
+
+      return NextResponse.json(
+        await callAppsScript({
+          action: "subscribeNewsletter",
+          email,
+        })
+      );
+    }
 
     // ADMIN CREATE TRIP
     if (data.action === "createTrip") {
