@@ -954,7 +954,7 @@ export default function HomePage() {
 
             <div className="flex flex-col gap-3 text-sm text-[#d9cbb0]">
               <a
-                href="https://www.instagram.com/Stranger.2.squad/"
+                href="https://www.instagram.com/strangers.2.squad/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-[#e68b5e]"
@@ -963,13 +963,13 @@ export default function HomePage() {
               </a>
 
               <a
-                href="https://www.facebook.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#e68b5e]"
-              >
-                Facebook
-              </a>
+  href="https://www.facebook.com/profile.php?id=61597890053013"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="hover:text-[#e68b5e]"
+>
+  Facebook
+</a>
             </div>
           </div>
 
