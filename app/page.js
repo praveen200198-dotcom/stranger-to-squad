@@ -40,7 +40,7 @@ const benefits = [
     title: "Easy Communication",
     description: "Stay connected with the trip team.",
     details: "Get important trip updates and travel information from our team. Stay connected before and during your journey so you know where to go, what to expect and how to get assistance.",
-    image: "https://images.unsplash.com/photo-1521737711867-e3b97375b3?auto=format&fit=crop&w=1200&q=85",
+    image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85",
   },
   {
     title: "Memorable Moments",
