@@ -1,26 +1,132 @@
+
 @import "tailwindcss";
+
+/* STRANGER TO SQUAD - GLOBAL THEME */
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0b1424;
+
+  --navy: #0b1424;
+  --navy-light: #14243b;
+
+  --orange: #f7931e;
+  --orange-dark: #df7810;
+
+  --white: #ffffff;
+  --light-grey: #f1f5f9;
+  --text-grey: #64748b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* GLOBAL RESET */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* LINKS */
+
+a {
+  text-decoration: none;
+}
+
+/* BUTTONS */
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* INPUTS */
+
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline-color: var(--orange);
+}
+
+/* TEXT SELECTION */
+
+::selection {
+  background: var(--orange);
+  color: var(--navy);
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--navy);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--orange);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--orange-dark);
+}
+
+/* NAVIGATION ACTIVE HIGHLIGHT */
+
+.active-link {
+  color: var(--orange) !important;
+  font-weight: 800;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 5px;
+}
+
+/* FOOTER ACTIVE HIGHLIGHT */
+
+.footer-active {
+  color: var(--orange) !important;
+  font-weight: 800;
+}
+
+/* THEME COLORS */
+
+.theme-navy {
+  background-color: var(--navy);
+  color: var(--white);
+}
+
+.theme-orange {
+  background-color: var(--orange);
+  color: var(--navy);
+}
+
+.theme-light {
+  background-color: var(--light-grey);
+  color: var(--navy);
 }

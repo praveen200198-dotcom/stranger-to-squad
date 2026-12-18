@@ -2,10 +2,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const INSTAGRAM_URL = "https://www.instagram.com/strangers.2.squad/";
 const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61597890053013";
+const WHATSAPP_URL = "https://wa.me/918220412985";
 
 const destinations = [
   { name: "Munnar", label: "Hill Station", image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=85" },
@@ -17,10 +19,43 @@ const destinations = [
 ];
 
 const activities = [
-  { icon: "🥾", title: "Trekking", description: "Discover scenic trails and beautiful mountain views.", image: "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1000&q=85" },
-  { icon: "🏕️", title: "Camping", description: "Enjoy nights under the stars with your squad.", image: "https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=1000&q=85" },
-  { icon: "📸", title: "Sightseeing", description: "Explore new places and capture special moments.", image: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1000&q=85" },
-  { icon: "🎉", title: "Group Fun", description: "Meet new people and make lasting friendships.", image: "https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=1000&q=85" },
+  {
+    icon: "🥾",
+    title: "Trekking",
+    slug: "trekking",
+    description: "Discover scenic trails and beautiful mountain views.",
+    image: "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1000&q=85",
+  },
+  {
+    icon: "🏕️",
+    title: "Camping",
+    slug: "camping",
+    description: "Enjoy nights under the stars with your squad.",
+    image: "https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=1000&q=85",
+  },
+  {
+    icon: "📸",
+    title: "Sightseeing",
+    slug: "sightseeing",
+    description: "Explore new places and capture special moments.",
+    image: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1000&q=85",
+  },
+  {
+    icon: "🎉",
+    title: "Group Fun",
+    slug: "group-fun",
+    description: "Meet new people and make lasting friendships.",
+    image: "https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=1000&q=85",
+  },
+];
+
+const tripTypes = [
+  ["Nature Friendly", "nature-friendly"],
+  ["Budget Travel", "budget-travel"],
+  ["Cultural", "cultural"],
+  ["Child-friendly", "child-friendly"],
+  ["High Altitude", "high-altitude"],
+  ["Dog-friendly", "dog-friendly"],
 ];
 
 const benefits = [
@@ -33,74 +68,34 @@ const benefits = [
   {
     title: "Explore Together",
     description: "Discover beautiful destinations as a group.",
-    details: "Discover beautiful destinations with a group of travel enthusiasts. Explore new places, experience local culture, enjoy scenic views and create wonderful memories together.",
+    details: "Discover beautiful destinations with a group of travel enthusiasts. Explore new places, experience local culture and create wonderful memories together.",
     image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=85",
   },
   {
     title: "Easy Communication",
     description: "Stay connected with the trip team.",
-    details: "Get important trip updates and travel information from our team. Stay connected before and during your journey so you know where to go, what to expect and how to get assistance.",
+    details: "Get important trip updates and travel information from our team. Stay connected before and during your journey.",
     image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85",
   },
   {
     title: "Memorable Moments",
     description: "Create stories worth remembering.",
-    details: "From beautiful destinations to unexpected adventures, every trip gives you moments to remember. Capture photographs, share laughter and return home with stories worth telling.",
+    details: "Capture photographs, share laughter and return home with stories worth telling.",
     image: "https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=1200&q=85",
   },
 ];
 
-const footerActivities = [
-  ["City Tour", "city-tour"],
-  ["Trekking", "trekking"],
-  ["Jungle Safari", "jungle-safari"],
-  ["Cycling", "cycling"],
-  ["Hiking", "hiking"],
-  ["Boating", "boating"],
-];
-
-const footerTripTypes = [
-  ["Nature Friendly", "nature-friendly"],
-  ["Budget Travel", "budget-travel"],
-  ["Cultural", "cultural"],
-  ["Child-friendly", "child-friendly"],
-  ["High Altitude", "high-altitude"],
-  ["Dog-friendly", "dog-friendly"],
-];
-
-function SectionTitle({
-  eyebrow,
-  title,
-  highlight,
-  description,
-  center = false,
-  light = false,
-}) {
+function SectionTitle({ eyebrow, title, highlight, description, center = false, light = false }) {
   return (
-    <div className={`${center ? "text-center" : ""} mb-7`}>
-      {eyebrow && (
-        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-[#a84627]">
-          — {eyebrow} —
-        </p>
-      )}
-
-      <h2
-        className={`font-serif text-3xl font-bold leading-tight md:text-5xl ${
-          light ? "text-[#f8edda]" : "text-[#24251d]"
-        }`}
-      >
-        {title}{" "}
-        {highlight && (
-          <span className="italic text-[#a84627]">{highlight}</span>
-        )}
+    <div className={`${center ? "text-center" : ""} mb-8`}>
+      <p className="mb-3 text-xs font-black uppercase tracking-[0.28em] text-[#f7931e]">
+        — {eyebrow} —
+      </p>
+      <h2 className={`font-serif text-3xl font-bold leading-tight md:text-5xl ${light ? "text-white" : "text-[#0b1424]"}`}>
+        {title} <span className="italic text-[#f7931e]">{highlight}</span>
       </h2>
-
       {description && (
-        <p
-          className={`mt-3 max-w-2xl text-sm leading-7 md:text-base ${
-            center ? "mx-auto" : ""
-          } ${light ? "text-[#e5d7bd]" : "text-[#665c4d]"}`}
-        >
+        <p className={`mt-4 max-w-2xl text-sm leading-7 md:text-base ${center ? "mx-auto" : ""} ${light ? "text-slate-300" : "text-slate-600"}`}>
           {description}
         </p>
       )}
@@ -113,7 +108,7 @@ function ImageFallback({ src, alt, className = "" }) {
 
   if (failed || !src) {
     return (
-      <div className={`${className} flex items-center justify-center bg-[#d8c5a4] text-5xl`}>
+      <div className={`${className} flex items-center justify-center bg-slate-200 text-5xl`}>
         🏔️
       </div>
     );
@@ -129,11 +124,11 @@ function ImageFallback({ src, alt, className = "" }) {
   );
 }
 
-function VintageButton({ href, children }) {
+function PrimaryButton({ href, children }) {
   return (
     <a
       href={href}
-      className="inline-flex items-center justify-center rounded-full border border-[#9e3e20] bg-[#a84627] px-6 py-3 text-sm font-bold text-[#fff4df] shadow-md transition duration-300 hover:bg-[#78331e]"
+      className="inline-flex items-center justify-center rounded-full bg-[#f7931e] px-7 py-3.5 text-sm font-bold text-[#0b1424] shadow-lg transition hover:-translate-y-1 hover:bg-[#ffad42]"
     >
       {children}
     </a>
@@ -141,16 +136,46 @@ function VintageButton({ href, children }) {
 }
 
 export default function HomePage() {
+  const pathname = usePathname();
+
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [mobileMenu, setMobileMenu] = useState(false);
-
   const [email, setEmail] = useState("");
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const [newsletterLoading, setNewsletterLoading] = useState(false);
-
   const [selectedBenefit, setSelectedBenefit] = useState(null);
+  const [activeSection, setActiveSection] = useState("");
 
+  // ACTIVE LINK FUNCTION
+  const isActive = (href) => {
+    if (href.startsWith("/#")) {
+      return pathname === "/" && activeSection === href;
+    }
+
+    if (href === "/") {
+      return pathname === "/";
+    }
+
+    return pathname === href || pathname.startsWith(href + "/");
+  };
+
+  const activeClass = (href) =>
+    isActive(href)
+      ? "font-black text-[#f7931e] border-b-2 border-[#f7931e] pb-1"
+      : "font-bold text-slate-200 transition hover:text-[#f7931e]";
+
+  const footerClass = (href) =>
+    isActive(href)
+      ? "font-bold text-[#f7931e]"
+      : "text-slate-300 transition hover:text-[#f7931e]";
+
+  const sectionLink = (href) => {
+    setActiveSection(href);
+    setMobileMenu(false);
+  };
+
+  // LOAD UPCOMING TRIPS
   useEffect(() => {
     let active = true;
 
@@ -167,9 +192,7 @@ export default function HomePage() {
         }
 
         if (active) {
-          const tripList = Array.isArray(result.trips)
-            ? result.trips
-            : [];
+          const tripList = Array.isArray(result.trips) ? result.trips : [];
 
           setTrips(
             tripList.filter(
@@ -194,8 +217,8 @@ export default function HomePage() {
 
   const upcomingTrips = trips.slice(0, 3);
 
-  // NEWSLETTER SUBSCRIPTION
-  const handleNewsletter = async (event) => {
+  // NEWSLETTER
+  async function handleNewsletter(event) {
     event.preventDefault();
 
     if (!email.trim()) {
@@ -209,9 +232,7 @@ export default function HomePage() {
     try {
       const response = await fetch("/api/bookings", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "subscribeNewsletter",
           email: email.trim(),
@@ -227,70 +248,71 @@ export default function HomePage() {
       setNewsletterMessage(result.message);
       setEmail("");
     } catch (error) {
-      console.error("Newsletter error:", error);
       setNewsletterMessage(
         error.message || "Unable to subscribe. Please try again."
       );
     } finally {
       setNewsletterLoading(false);
     }
-  };
+  }
+
+  const mainNavigation = [
+    ["Home", "/"],
+    ["About", "/about"],
+    ["All Trips", "/trips"],
+    ["Destinations", "/#destinations"],
+    ["Activities", "/#activities"],
+    ["Contact", "/#contact"],
+  ];
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f4e8d0] text-[#29271f]">
+    <main className="min-h-screen overflow-hidden bg-white text-[#0b1424]">
 
-      {/* ANNOUNCEMENT */}
-      <div className="bg-[#26382c] px-4 py-2 text-center text-[10px] font-bold tracking-[0.25em] text-[#f5dfb4]">
+      {/* ANNOUNCEMENT BAR */}
+      <div className="bg-[#f7931e] px-4 py-2 text-center text-[10px] font-black tracking-[0.25em] text-[#0b1424]">
         STRANGER TO SQUAD · MEET · EXPLORE · BELONG
       </div>
 
       {/* NAVIGATION */}
-      <header className="sticky top-0 z-50 border-b border-[#b99a6b]/50 bg-[#f5e9d3]/95 shadow-sm backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 md:px-10">
+      <header className="sticky top-0 z-50 border-b border-slate-700 bg-[#0b1424] shadow-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-10">
 
           <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#a84627] bg-[#a84627] font-serif text-xl font-bold text-[#fff1d6]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#f7931e] bg-[#f7931e] font-serif text-xl font-bold text-[#0b1424]">
               SS
             </div>
-
             <div>
-              <h1 className="font-serif text-lg font-black tracking-wide text-[#28271f] md:text-xl">
-                STRANGER <span className="text-[#a84627]">TO SQUAD</span>
+              <h1 className="font-serif text-lg font-black tracking-wide text-white md:text-xl">
+                STRANGER <span className="text-[#f7931e]">TO SQUAD</span>
               </h1>
-
-              <p className="text-[9px] font-bold tracking-[0.25em] text-[#75654e]">
+              <p className="text-[9px] font-bold tracking-[0.25em] text-slate-400">
                 MEET · EXPLORE · BELONG
               </p>
             </div>
           </Link>
 
           <nav className="hidden items-center gap-6 lg:flex">
-            {[
-              ["Home", "#home"],
-              ["About", "#about"],
-              ["All Trips", "/trips"],
-              ["Destinations", "#destinations"],
-              ["Activities", "#activities"],
-              ["Contact", "#contact"],
-            ].map(([label, href]) => (
-              <a
+            {mainNavigation.map(([label, href]) => (
+              <Link
                 key={label}
                 href={href}
-                className="text-xs font-bold text-[#423b30] transition hover:text-[#a84627]"
+                onClick={() => sectionLink(href)}
+                className={`text-xs transition ${activeClass(href)}`}
+                aria-current={isActive(href) ? "page" : undefined}
               >
                 {label}
-              </a>
+              </Link>
             ))}
           </nav>
 
           <div className="hidden lg:block">
-            <VintageButton href="#trips">Explore Trips →</VintageButton>
+            <PrimaryButton href="/trips">Explore Trips ↗</PrimaryButton>
           </div>
 
           <button
             type="button"
             onClick={() => setMobileMenu(!mobileMenu)}
-            className="rounded-lg border border-[#a84627]/50 px-3 py-2 text-xl text-[#78331e] lg:hidden"
+            className="rounded-lg border border-[#f7931e] px-3 py-2 text-xl text-[#f7931e] lg:hidden"
             aria-label="Toggle navigation"
           >
             ☰
@@ -298,33 +320,19 @@ export default function HomePage() {
         </div>
 
         {mobileMenu && (
-          <div className="border-t border-[#b99a6b]/50 bg-[#f5e9d3] px-5 py-5 lg:hidden">
-            <nav className="flex flex-col gap-4">
-              {[
-                ["Home", "#home"],
-                ["About", "#about"],
-                ["All Trips", "/trips"],
-                ["Destinations", "#destinations"],
-                ["Activities", "#activities"],
-                ["Contact", "#contact"],
-              ].map(([label, href]) => (
-                <a
+          <div className="border-t border-slate-700 bg-[#14243b] px-5 py-5 lg:hidden">
+            <nav className="flex flex-col gap-5">
+              {mainNavigation.map(([label, href]) => (
+                <Link
                   key={label}
                   href={href}
-                  onClick={() => setMobileMenu(false)}
-                  className="text-sm font-bold text-[#423b30] hover:text-[#a84627]"
+                  onClick={() => sectionLink(href)}
+                  className={`text-sm ${activeClass(href)}`}
+                  aria-current={isActive(href) ? "page" : undefined}
                 >
                   {label}
-                </a>
+                </Link>
               ))}
-
-              <a
-                href="#trips"
-                onClick={() => setMobileMenu(false)}
-                className="rounded-full bg-[#a84627] px-6 py-3 text-center text-sm font-bold text-[#fff1d6]"
-              >
-                Explore Trips
-              </a>
             </nav>
           </div>
         )}
@@ -333,131 +341,96 @@ export default function HomePage() {
       {/* HERO */}
       <section
         id="home"
-        className="relative flex min-h-[560px] items-center bg-cover bg-center px-5 py-20 md:min-h-[620px] md:px-10"
+        className="relative flex min-h-[560px] items-center bg-cover bg-center px-5 py-20 md:min-h-[680px] md:px-10"
         style={{
           backgroundImage:
-            "linear-gradient(90deg,rgba(28,31,25,.78),rgba(28,31,25,.35),rgba(28,31,25,.08)),url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=90')",
+            "linear-gradient(90deg,rgba(11,20,36,.92),rgba(11,20,36,.65),rgba(11,20,36,.18)),url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=90')",
         }}
       >
         <div className="mx-auto w-full max-w-7xl">
-          <div className="max-w-2xl">
-            <p className="mb-5 text-xs font-black uppercase tracking-[0.3em] text-[#f3cf8b]">
+          <div className="max-w-3xl">
+            <p className="mb-6 text-xs font-black uppercase tracking-[0.3em] text-[#f7931e]">
               YOUR NEXT ADVENTURE STARTS HERE
             </p>
 
-            <h2 className="font-serif text-5xl font-black leading-[1.08] text-[#fff1d6] md:text-7xl">
+            <h2 className="font-serif text-5xl font-black leading-[1.08] text-white md:text-7xl">
               Come as Strangers,
               <br />
-              Leave as <span className="italic text-[#e68b5e]">a Squad.</span>
+              Leave as <span className="italic text-[#f7931e]">a Squad.</span>
             </h2>
 
-            <p className="mt-6 max-w-xl font-serif text-base leading-8 text-[#f7e9d0] md:text-lg">
+            <p className="mt-7 max-w-xl text-base leading-8 text-slate-200 md:text-lg">
               Meet new people, explore amazing places and create unforgettable
               memories together. Your next adventure starts with us.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-4">
-              <VintageButton href="#trips">
-                Explore Upcoming Trips
-              </VintageButton>
+            <div className="mt-9 flex flex-wrap gap-4">
+              <PrimaryButton href="/trips">
+                Explore Upcoming Trips ↗
+              </PrimaryButton>
 
               <Link
                 href="/about"
-                className="inline-flex items-center justify-center rounded-full border border-[#f5dfb4] px-6 py-3 text-sm font-bold text-[#fff1d6] transition hover:bg-[#f5dfb4] hover:text-[#29271f]"
+                className="inline-flex items-center rounded-full border border-white px-7 py-3.5 text-sm font-bold text-white transition hover:bg-white hover:text-[#0b1424]"
               >
                 Discover Our Story
               </Link>
             </div>
           </div>
         </div>
+      </section>
 
-        <div className="absolute bottom-5 right-6 hidden rotate-12 rounded-full border border-[#f5dfb4]/70 p-4 font-serif text-xs text-[#f5dfb4] md:block">
-          EXPLORE<br />THE WORLD<br />✦ 2026 ✦
+      {/* INTRO */}
+      <section className="border-b border-slate-200 bg-[#f1f5f9] px-5 py-8">
+        <div className="mx-auto grid max-w-7xl gap-6 text-center sm:grid-cols-3">
+          {["Meet New People", "Explore New Places", "Create Memories"].map(
+            (label, index) => (
+              <div
+                key={label}
+                className="flex items-center justify-center gap-3 font-serif text-lg font-bold text-[#0b1424]"
+              >
+                <span className="text-3xl text-[#f7931e]">
+                  {["♧", "⌁", "◎"][index]}
+                </span>
+                {label}
+              </div>
+            )
+          )}
         </div>
       </section>
 
-      {/* INTRO STRIP */}
-      <section className="border-b border-[#c6ad82] bg-[#e9d8b8] px-5 py-7">
-        <div className="mx-auto grid max-w-7xl gap-5 text-center sm:grid-cols-3">
-          {[["♧", "Meet New People"], ["⌁", "Explore New Places"], ["◎", "Create Memories"]].map(([icon, label]) => (
-            <div
-              key={label}
-              className="flex items-center justify-center gap-3 font-serif text-lg font-bold text-[#453a2a]"
-            >
-              <span className="text-3xl text-[#a84627]">{icon}</span>
-              {label}
+      {/* STATISTICS */}
+      <section className="border-b border-slate-200 bg-white px-5 py-14 md:px-10">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-10 text-center md:grid-cols-4">
+          {[
+            ["500+", "Trips Organized", "Trips organized by our team"],
+            ["5000+", "Happy Travellers", "Travellers who journeyed with us"],
+            ["500+", "Destinations", "Places explored by our community"],
+            ["24/7", "Travel Support", "Assistance whenever you need us"],
+          ].map(([number, title, description]) => (
+            <div key={title}>
+              <p className="font-serif text-4xl font-black text-[#f7931e] md:text-5xl">
+                {number}
+              </p>
+              <h3 className="mt-3 font-serif text-base font-bold text-[#0b1424] md:text-lg">
+                {title}
+              </h3>
+              <p className="mt-1 text-xs text-slate-500">{description}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* TRAVEL STATISTICS */}
-      <section className="border-b border-[#c6ad82] bg-[#f4e8d0] px-5 py-14 md:px-10 md:py-16">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-10 text-center md:grid-cols-4">
-
-          <div className="group">
-            <p className="font-serif text-4xl font-black text-[#a84627] transition duration-300 group-hover:scale-110 md:text-5xl">
-              500+
-            </p>
-            <h3 className="mt-3 font-serif text-base font-bold text-[#302b21] md:text-lg">
-              Trips Organized
-            </h3>
-            <p className="mt-1 text-xs text-[#75654e]">
-              Trips organized by our team
-            </p>
-          </div>
-
-          <div className="group">
-            <p className="font-serif text-4xl font-black text-[#a84627] transition duration-300 group-hover:scale-110 md:text-5xl">
-              5000+
-            </p>
-            <h3 className="mt-3 font-serif text-base font-bold text-[#302b21] md:text-lg">
-              Happy Travellers
-            </h3>
-            <p className="mt-1 text-xs text-[#75654e]">
-              Travellers who journeyed with us
-            </p>
-          </div>
-
-          <div className="group">
-            <p className="font-serif text-4xl font-black text-[#a84627] transition duration-300 group-hover:scale-110 md:text-5xl">
-              500+
-            </p>
-            <h3 className="mt-3 font-serif text-base font-bold text-[#302b21] md:text-lg">
-              Destinations
-            </h3>
-            <p className="mt-1 text-xs text-[#75654e]">
-              Places explored by our community
-            </p>
-          </div>
-
-          <div className="group">
-            <p className="font-serif text-4xl font-black text-[#a84627] transition duration-300 group-hover:scale-110 md:text-5xl">
-              24/7
-            </p>
-            <h3 className="mt-3 font-serif text-base font-bold text-[#302b21] md:text-lg">
-              Travel Support
-            </h3>
-            <p className="mt-1 text-xs text-[#75654e]">
-              Assistance whenever you need us
-            </p>
-          </div>
-
-        </div>
-      </section>
-
       {/* ABOUT */}
-      <section id="about" className="bg-[#f4e8d0] px-5 py-16 md:px-10">
+      <section id="about" className="bg-[#f1f5f9] px-5 py-16 md:px-10">
         <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-2">
-
-          <div className="rotate-[-2deg] rounded-lg border-[10px] border-[#fff5e2] bg-[#fff5e2] p-2 shadow-xl">
+          <div className="rotate-[-2deg] rounded-xl border-[10px] border-white bg-white p-2 shadow-xl">
             <ImageFallback
               src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=85"
               alt="Friends travelling together"
               className="h-[280px] w-full object-cover md:h-[390px]"
             />
-
-            <p className="mt-3 text-center font-serif text-sm italic text-[#65543c]">
+            <p className="mt-3 text-center font-serif text-sm italic text-slate-500">
               Adventures are better together.
             </p>
           </div>
@@ -470,33 +443,29 @@ export default function HomePage() {
               description="We bring people together through shared journeys, exciting destinations and unforgettable group experiences."
             />
 
-            <p className="font-serif text-sm leading-8 text-[#5d5344] md:text-base">
-              Stranger To Squad is a travel community built for people who
-              love exploring. Whether you come alone or with friends, you get
-              an opportunity to meet like-minded travellers and experience
+            <p className="text-sm leading-8 text-slate-600 md:text-base">
+              Stranger To Squad is a travel community built for people who love
+              exploring. Whether you come alone or with friends, you get an
+              opportunity to meet like-minded travellers and experience
               something new.
             </p>
 
-            <div className="mt-7">
-              <Link
-                href="/about"
-                className="inline-flex rounded-full bg-[#a84627] px-6 py-3 text-sm font-bold text-[#fff4df] transition hover:bg-[#78331e]"
-              >
-                Discover Our Story
-              </Link>
-            </div>
+            <Link
+              href="/about"
+              className="mt-7 inline-flex rounded-full bg-[#f7931e] px-7 py-3.5 text-sm font-bold text-[#0b1424] hover:bg-[#ffad42]"
+            >
+              Discover Our Story →
+            </Link>
           </div>
-
         </div>
       </section>
 
       {/* UPCOMING TRIPS */}
       <section
         id="trips"
-        className="scroll-mt-24 border-y border-[#a88d61] bg-[#293a2e] px-5 py-16 md:px-10"
+        className="scroll-mt-24 bg-[#0b1424] px-5 py-16 md:px-10"
       >
         <div className="mx-auto max-w-7xl">
-
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <SectionTitle
               eyebrow="TRAVEL WITH US"
@@ -508,23 +477,22 @@ export default function HomePage() {
 
             <Link
               href="/trips"
-              className="mb-7 inline-flex w-fit rounded-full border border-[#e6c68e] px-6 py-3 text-sm font-bold text-[#f5dfb4] transition hover:bg-[#e6c68e] hover:text-[#293a2e]"
+              className="mb-7 inline-flex w-fit rounded-full border border-[#f7931e] px-6 py-3 text-sm font-bold text-[#f7931e] hover:bg-[#f7931e] hover:text-[#0b1424]"
             >
-              View All Trips
+              View All Trips →
             </Link>
           </div>
 
           {loading ? (
-            <div className="py-12 text-center font-serif text-[#e6d7bd]">
+            <div className="py-12 text-center text-slate-300">
               Loading upcoming trips...
             </div>
           ) : upcomingTrips.length === 0 ? (
-            <div className="rounded-2xl border border-[#d2b98b]/40 bg-[#1e3025] px-6 py-12 text-center">
-              <p className="font-serif text-xl font-bold text-[#f5dfb4]">
+            <div className="rounded-2xl border border-slate-700 bg-[#14243b] px-6 py-12 text-center">
+              <p className="font-serif text-xl font-bold text-white">
                 New adventures are coming soon!
               </p>
-
-              <p className="mt-2 text-sm text-[#d4c5a8]">
+              <p className="mt-2 text-sm text-slate-300">
                 Stay connected with us for upcoming trips.
               </p>
             </div>
@@ -533,88 +501,80 @@ export default function HomePage() {
               {upcomingTrips.map((trip, index) => (
                 <article
                   key={trip.id || trip.tripId || trip.tripName || index}
-                  className="overflow-hidden rounded-xl border border-[#e2c99a]/50 bg-[#f5e9d3] shadow-lg transition duration-300 hover:-translate-y-1"
+                  className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg transition hover:-translate-y-2"
                 >
                   <div className="relative h-52 overflow-hidden">
                     <ImageFallback
                       src={trip.image || trip.imageUrl || trip.tripImage || ""}
                       alt={trip.tripName || "Travel destination"}
-                      className="h-full w-full object-cover transition duration-700 hover:scale-105"
+                      className="h-full w-full object-cover"
                     />
-
-                    <span className="absolute left-4 top-4 rounded-full bg-[#e9c37e] px-4 py-2 text-xs font-black text-[#392d1e]">
+                    <span className="absolute left-4 top-4 rounded-full bg-[#f7931e] px-4 py-2 text-xs font-black text-[#0b1424]">
                       Upcoming Trip
                     </span>
                   </div>
 
-                  <div className="p-5 text-[#302b21]">
+                  <div className="p-5 text-[#0b1424]">
                     <h3 className="font-serif text-xl font-black">
                       {trip.tripName || trip.name || "Adventure Trip"}
                     </h3>
-
-                    <div className="mt-3 space-y-2 text-sm text-[#665a47]">
+                    <div className="mt-3 space-y-2 text-sm text-slate-600">
                       <p>📍 {trip.destination || "Destination"}</p>
                       <p>📅 {trip.travelDate || trip.date || "Date to be announced"}</p>
                       <p>₹ {trip.price || trip.tripPrice || "Contact us"}</p>
                     </div>
-
                     <Link
                       href={`/trips/${trip.slug || trip.tripId || ""}`}
-                      className="mt-5 inline-flex w-full justify-center rounded-full bg-[#a84627] px-5 py-3 text-sm font-bold text-[#fff1d6] transition hover:bg-[#78331e]"
+                      className="mt-5 inline-flex w-full justify-center rounded-full bg-[#f7931e] px-5 py-3 text-sm font-bold text-[#0b1424] hover:bg-[#ffad42]"
                     >
-                      View Trip Details
+                      View Trip Details →
                     </Link>
                   </div>
                 </article>
               ))}
             </div>
           )}
-
         </div>
       </section>
 
       {/* DESTINATIONS */}
-      <section id="destinations" className="bg-[#f4e8d0] px-5 py-16 md:px-10">
+      <section id="destinations" className="bg-white px-5 py-16 md:px-10">
         <div className="mx-auto max-w-7xl">
-
           <SectionTitle
             eyebrow="GET INSPIRED"
             title="Popular"
             highlight="Destinations"
             description="From peaceful hills to beautiful beaches, find a place that inspires you."
+            center
           />
 
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
             {destinations.map((place) => (
               <div
                 key={place.name}
-                className="group relative h-[210px] overflow-hidden rounded-xl border-[5px] border-[#fff4df] shadow-md"
+                className="group relative h-[210px] overflow-hidden rounded-xl border-4 border-slate-100 shadow-md"
               >
                 <ImageFallback
                   src={place.image}
                   alt={place.name}
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
                 />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-[#171c15]/85 via-transparent to-transparent" />
-
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0b1424]/90 via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-3 right-3">
                   <h3 className="font-serif text-lg font-black text-white">
                     {place.name}
                   </h3>
-                  <p className="text-[11px] text-[#f5dfb4]">{place.label}</p>
+                  <p className="text-[11px] text-[#fbbf24]">{place.label}</p>
                 </div>
               </div>
             ))}
           </div>
-
         </div>
       </section>
 
-      {/* ACTIVITIES */}
-      <section id="activities" className="bg-[#293a2e] px-5 py-16 md:px-10">
+      {/* EXPERIENCES */}
+      <section id="activities" className="bg-[#0b1424] px-5 py-16 md:px-10">
         <div className="mx-auto max-w-7xl">
-
           <SectionTitle
             eyebrow="MAKE EVERY MOMENT COUNT"
             title="Experiences"
@@ -626,9 +586,10 @@ export default function HomePage() {
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {activities.map((activity) => (
-              <article
-                key={activity.title}
-                className="group overflow-hidden rounded-xl border-[5px] border-[#f2dfbd] bg-[#f2dfbd] shadow-lg"
+              <Link
+                key={activity.slug}
+                href={`/experiences/${activity.slug}`}
+                className="group block overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg transition duration-300 hover:-translate-y-2 hover:shadow-2xl focus:outline-none focus:ring-4 focus:ring-[#f7931e]"
               >
                 <div className="relative h-48 overflow-hidden">
                   <ImageFallback
@@ -638,26 +599,27 @@ export default function HomePage() {
                   />
                 </div>
 
-                <div className="p-5 text-center text-[#302b21]">
+                <div className="p-5 text-center text-[#0b1424]">
                   <span className="text-3xl">{activity.icon}</span>
                   <h3 className="mt-2 font-serif text-xl font-black">
                     {activity.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-[#665a47]">
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
                     {activity.description}
                   </p>
+                  <span className="mt-4 inline-flex rounded-full bg-[#f7931e] px-5 py-2.5 text-xs font-bold text-[#0b1424] transition group-hover:bg-[#ffad42]">
+                    Explore Details →
+                  </span>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
-
         </div>
       </section>
 
       {/* WHY TRAVEL WITH US */}
-      <section className="bg-[#f4e8d0] px-5 py-16 md:px-10">
+      <section className="bg-[#f1f5f9] px-5 py-16 md:px-10">
         <div className="mx-auto max-w-7xl">
-
           <SectionTitle
             eyebrow="THE SQUAD DIFFERENCE"
             title="Why Travel"
@@ -672,7 +634,7 @@ export default function HomePage() {
                 type="button"
                 key={item.title}
                 onClick={() => setSelectedBenefit(item)}
-                className="group overflow-hidden rounded-xl border border-[#b99a6b] bg-[#fff5e2] text-left shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#a84627]"
+                className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-2 hover:shadow-xl"
               >
                 <div className="relative h-48 overflow-hidden">
                   <img
@@ -680,78 +642,64 @@ export default function HomePage() {
                     alt={item.title}
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
                   />
-
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-
-                  <span className="absolute bottom-3 right-3 rounded-full bg-[#f4e8d0] px-3 py-1 text-xs font-bold text-[#78331e]">
+                  <span className="absolute bottom-3 right-3 rounded-full bg-[#f7931e] px-3 py-1.5 text-xs font-bold text-[#0b1424]">
                     View Details →
                   </span>
                 </div>
-
                 <div className="px-4 py-5 text-center">
-                  <h3 className="font-serif text-lg font-black text-[#302b21]">
+                  <h3 className="font-serif text-lg font-black text-[#0b1424]">
                     {item.title}
                   </h3>
-
-                  <p className="mt-2 text-sm leading-6 text-[#665a47]">
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
                     {item.description}
                   </p>
                 </div>
               </button>
             ))}
           </div>
-
         </div>
       </section>
 
-      {/* BENEFIT DETAILS POPUP */}
+      {/* BENEFIT POPUP */}
       {selectedBenefit && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4"
           onClick={() => setSelectedBenefit(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
-            aria-labelledby="benefit-popup-title"
-            className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border-4 border-[#e9d8b8] bg-[#f5e9d3] shadow-2xl"
+            className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border-4 border-white bg-white shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setSelectedBenefit(null)}
+              className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#0b1424] text-2xl text-white"
               aria-label="Close details"
-              className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#281707]/90 text-2xl text-white transition hover:bg-[#a84627]"
             >
               ×
             </button>
-
             <img
               src={selectedBenefit.image}
               alt={selectedBenefit.title}
               className="h-56 w-full object-cover sm:h-72"
             />
-
             <div className="p-6 sm:p-8">
-              <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#a84627]">
+              <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#f7931e]">
                 THE SQUAD DIFFERENCE
               </p>
-
-              <h2
-                id="benefit-popup-title"
-                className="mt-2 font-serif text-2xl font-black text-[#302b21] sm:text-3xl"
-              >
+              <h2 className="mt-2 font-serif text-2xl font-black text-[#0b1424]">
                 {selectedBenefit.title}
               </h2>
-
-              <p className="mt-4 text-sm leading-7 text-[#665a47] sm:text-base">
+              <p className="mt-4 text-sm leading-7 text-slate-600">
                 {selectedBenefit.details}
               </p>
-
               <button
                 type="button"
                 onClick={() => setSelectedBenefit(null)}
-                className="mt-6 rounded-full bg-[#a84627] px-7 py-3 text-sm font-bold text-[#fff1d6] transition hover:bg-[#78331e]"
+                className="mt-6 rounded-full bg-[#f7931e] px-7 py-3 text-sm font-bold text-[#0b1424]"
               >
                 Close
               </button>
@@ -765,45 +713,37 @@ export default function HomePage() {
         className="relative bg-cover bg-center px-5 py-20 md:px-10"
         style={{
           backgroundImage:
-            "linear-gradient(90deg,rgba(24,35,27,.82),rgba(24,35,27,.55)),url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800&q=85')",
+            "linear-gradient(90deg,rgba(11,20,36,.90),rgba(11,20,36,.65)),url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800&q=85')",
         }}
       >
         <div className="mx-auto max-w-7xl text-center">
-          <p className="text-xs font-black uppercase tracking-[0.3em] text-[#f3cf8b]">
+          <p className="text-xs font-black uppercase tracking-[0.3em] text-[#f7931e]">
             YOUR PEOPLE ARE WAITING
           </p>
-
-          <h2 className="mx-auto mt-4 max-w-4xl font-serif text-3xl font-black text-[#fff1d6] md:text-5xl">
+          <h2 className="mx-auto mt-4 max-w-4xl font-serif text-3xl font-black text-white md:text-5xl">
             Your next favourite destination and your next favourite people are waiting.
           </h2>
-
-          <p className="mx-auto mt-5 max-w-2xl font-serif text-sm leading-7 text-[#f2e3c8] md:text-base">
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-slate-200 md:text-base">
             Don't wait for the perfect time. Find your next adventure and become part of the squad.
           </p>
-
           <div className="mt-8">
-            <VintageButton href="#trips">
-              Find Your Next Trip
-            </VintageButton>
+            <PrimaryButton href="/trips">Find Your Next Trip →</PrimaryButton>
           </div>
         </div>
       </section>
 
       {/* NEWSLETTER AND CONTACT */}
-      <section className="bg-[#e9d8b8] px-5 py-14 md:px-10">
+      <section className="bg-[#f1f5f9] px-5 py-14 md:px-10">
         <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-2">
 
-          {/* NEWSLETTER */}
-          <div className="rounded-xl border border-[#b99a6b] bg-[#f7ecd7] p-7 shadow-sm">
-            <p className="text-xs font-black uppercase tracking-[0.25em] text-[#a84627]">
+          <div className="rounded-xl border border-slate-200 bg-white p-7 shadow-sm">
+            <p className="text-xs font-black uppercase tracking-[0.25em] text-[#f7931e]">
               STAY IN THE LOOP
             </p>
-
-            <h2 className="mt-3 font-serif text-2xl font-black text-[#302b21]">
+            <h2 className="mt-3 font-serif text-2xl font-black text-[#0b1424]">
               Get updates on upcoming adventures.
             </h2>
-
-            <p className="mt-3 text-sm leading-7 text-[#665a47]">
+            <p className="mt-3 text-sm leading-7 text-slate-600">
               Be the first to know about new trips, destinations and squad experiences.
             </p>
 
@@ -821,82 +761,64 @@ export default function HomePage() {
                 }}
                 placeholder="Enter your email address"
                 disabled={newsletterLoading}
-                className="min-w-0 flex-1 rounded-full border border-[#b99a6b] bg-[#fff8e9] px-5 py-3 text-sm text-[#302b21] outline-none placeholder:text-[#99866a] focus:border-[#a84627] disabled:opacity-60"
+                className="min-w-0 flex-1 rounded-full border border-slate-300 bg-white px-5 py-3 text-sm text-[#0b1424] outline-none focus:border-[#f7931e]"
               />
-
               <button
                 type="submit"
                 disabled={newsletterLoading}
-                className="rounded-full bg-[#a84627] px-7 py-3 text-sm font-bold text-[#fff1d6] transition hover:bg-[#78331e] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-full bg-[#f7931e] px-7 py-3 text-sm font-bold text-[#0b1424] disabled:opacity-60"
               >
                 {newsletterLoading ? "Submitting..." : "Subscribe"}
               </button>
             </form>
 
             {newsletterMessage && (
-              <p
-                role="status"
-                className="mt-3 text-sm font-bold text-[#52623e]"
-              >
+              <p role="status" className="mt-3 text-sm font-bold text-[#0b1424]">
                 {newsletterMessage}
               </p>
             )}
           </div>
 
-          {/* CONTACT */}
           <div className="p-2 md:p-5" id="contact">
-            <p className="text-xs font-black uppercase tracking-[0.25em] text-[#a84627]">
+            <p className="text-xs font-black uppercase tracking-[0.25em] text-[#f7931e]">
               LET'S CONNECT
             </p>
-
-            <h2 className="mt-3 font-serif text-2xl font-black text-[#302b21]">
+            <h2 className="mt-3 font-serif text-2xl font-black text-[#0b1424]">
               Ready For Your Next Adventure?
             </h2>
-
-            <p className="mt-3 text-sm leading-7 text-[#665a47]">
+            <p className="mt-3 text-sm leading-7 text-slate-600">
               Have questions about a trip? Reach out to our team and we will help you get started.
             </p>
 
-            <div className="mt-5 space-y-3 text-sm text-[#514633]">
+            <div className="mt-5 space-y-3 text-sm text-slate-700">
               <p>📍 Chennai, Tamil Nadu, India</p>
               <p>🌐 www.strangerstosquad.com</p>
-
-              <a
-                href="mailto:adminstrangertosquad@gmail.com"
-                className="flex items-center gap-2 break-all transition hover:text-[#a84627]"
-              >
+              <a href="mailto:adminstrangertosquad@gmail.com" className="block break-all hover:text-[#f7931e]">
                 ✉️ adminstrangertosquad@gmail.com
               </a>
-
-              <a
-                href="mailto:bookingstrangertosquad@gmail.com"
-                className="flex items-center gap-2 break-all transition hover:text-[#a84627]"
-              >
+              <a href="mailto:bookingstrangertosquad@gmail.com" className="block break-all hover:text-[#f7931e]">
                 📩 bookingstrangertosquad@gmail.com
               </a>
             </div>
 
-            {/* SOCIAL MEDIA - CONTACT */}
             <div className="mt-6">
-              <p className="mb-3 text-xs font-black uppercase tracking-[0.2em] text-[#a84627]">
+              <p className="mb-3 text-xs font-black uppercase tracking-[0.2em] text-[#f7931e]">
                 Follow Our Journey
               </p>
-
               <div className="flex flex-wrap gap-3">
                 <a
                   href={INSTAGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#a84627] px-5 py-2.5 text-sm font-bold text-[#a84627] transition hover:bg-[#a84627] hover:text-white"
+                  className="rounded-full border border-[#f7931e] px-5 py-2.5 text-sm font-bold text-[#df7810] hover:bg-[#f7931e] hover:text-[#0b1424]"
                 >
                   Instagram ↗
                 </a>
-
                 <a
                   href={FACEBOOK_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#26382c] px-5 py-2.5 text-sm font-bold text-[#26382c] transition hover:bg-[#26382c] hover:text-white"
+                  className="rounded-full border border-[#0b1424] px-5 py-2.5 text-sm font-bold text-[#0b1424] hover:bg-[#0b1424] hover:text-white"
                 >
                   Facebook ↗
                 </a>
@@ -904,74 +826,86 @@ export default function HomePage() {
             </div>
 
             <a
-              href="https://wa.me/918220412985?text=Hi%20Stranger%20To%20Squad%2C%20I%20would%20like%20to%20know%20about%20upcoming%20trips."
+              href={`${WHATSAPP_URL}?text=Hi%20Stranger%20To%20Squad%2C%20I%20would%20like%20to%20know%20about%20upcoming%20trips.`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex rounded-full bg-[#26382c] px-7 py-3 text-sm font-bold text-[#f5dfb4] transition hover:bg-[#a84627]"
+              className="mt-6 inline-flex rounded-full bg-[#0b1424] px-7 py-3 text-sm font-bold text-white hover:bg-[#f7931e] hover:text-[#0b1424]"
             >
-              WhatsApp Us
+              WhatsApp Us ↗
             </a>
           </div>
-
         </div>
       </section>
 
       {/* FOOTER */}
-      <footer className="border-t border-[#b99a6b]/40 bg-[#281707] px-5 py-12 text-[#f5e7cc] md:px-10">
+      <footer className="border-t border-slate-700 bg-[#0b1424] px-5 py-12 text-white md:px-10">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-9 sm:grid-cols-3 lg:grid-cols-5">
 
           <div className="col-span-2 sm:col-span-3 lg:col-span-1">
             <Link href="/" className="font-serif text-xl font-black">
-              STRANGER <span className="text-[#e68b5e]">TO SQUAD</span>
+              STRANGER <span className="text-[#f7931e]">TO SQUAD</span>
             </Link>
-
-            <p className="mt-3 text-[9px] font-bold tracking-[0.25em] text-[#d7bd8b]">
+            <p className="mt-3 text-[9px] font-bold tracking-[0.25em] text-slate-400">
               MEET · EXPLORE · BELONG
             </p>
-
-            <p className="mt-4 max-w-sm font-serif text-sm leading-7 text-[#d9cbb0]">
+            <p className="mt-4 max-w-sm text-sm leading-7 text-slate-300">
               Come as strangers, leave as a squad. Discover new places and create unforgettable memories.
             </p>
           </div>
 
+          {/* QUICK LINKS */}
           <div>
             <h3 className="mb-4 font-serif text-lg font-bold">Quick Links</h3>
+            <div className="flex flex-col gap-3 text-sm">
+              <Link href="/" className={footerClass("/")}>Home</Link>
+              <Link href="/about" className={footerClass("/about")}>About</Link>
+              <Link href="/trips" className={footerClass("/trips")}>All Trips</Link>
 
-            <div className="flex flex-col gap-3 text-sm text-[#d9cbb0]">
-              <Link href="/" className="hover:text-[#e68b5e]">Home</Link>
-              <Link href="/about" className="hover:text-[#e68b5e]">About</Link>
-              <Link href="/trips" className="hover:text-[#e68b5e]">All Trips</Link>
-              <a href="#destinations" className="hover:text-[#e68b5e]">Destinations</a>
-              <a href="#activities" className="hover:text-[#e68b5e]">Activities</a>
-              <a href="#contact" className="hover:text-[#e68b5e]">Contact</a>
+              <Link href="/#destinations" onClick={() => sectionLink("/#destinations")} className={footerClass("/#destinations")}>
+                Destinations
+              </Link>
+              <Link href="/#activities" onClick={() => sectionLink("/#activities")} className={footerClass("/#activities")}>
+                Activities
+              </Link>
+              <Link href="/#contact" onClick={() => sectionLink("/#contact")} className={footerClass("/#contact")}>
+                Contact
+              </Link>
             </div>
           </div>
 
+          {/* EXPERIENCES */}
           <div>
-            <h3 className="mb-4 font-serif text-lg font-bold">Activities</h3>
-
-            <div className="flex flex-col items-start gap-3 text-sm text-[#d9cbb0]">
-              {footerActivities.map(([name, slug]) => (
+            <h3 className="mb-4 font-serif text-lg font-bold">Experiences</h3>
+            <div className="flex flex-col gap-3 text-sm">
+              {activities.map((item) => (
                 <Link
-                  key={slug}
-                  href={`/activities/${slug}`}
-                  className="transition hover:translate-x-1 hover:text-[#e68b5e]"
+                  key={item.slug}
+                  href={`/experiences/${item.slug}`}
+                  className={
+                    pathname === `/experiences/${item.slug}`
+                      ? "font-bold text-[#f7931e]"
+                      : "text-slate-300 transition hover:text-[#f7931e]"
+                  }
                 >
-                  {name}
+                  {item.title}
                 </Link>
               ))}
             </div>
           </div>
 
+          {/* TRIP TYPES */}
           <div>
             <h3 className="mb-4 font-serif text-lg font-bold">Trip Types</h3>
-
-            <div className="flex flex-col items-start gap-3 text-sm text-[#d9cbb0]">
-              {footerTripTypes.map(([name, slug]) => (
+            <div className="flex flex-col gap-3 text-sm">
+              {tripTypes.map(([name, slug]) => (
                 <Link
                   key={slug}
                   href={`/trip-types/${slug}`}
-                  className="transition hover:translate-x-1 hover:text-[#e68b5e]"
+                  className={
+                    pathname === `/trip-types/${slug}`
+                      ? "font-bold text-[#f7931e]"
+                      : "text-slate-300 transition hover:text-[#f7931e]"
+                  }
                 >
                   {name}
                 </Link>
@@ -979,39 +913,26 @@ export default function HomePage() {
             </div>
           </div>
 
+          {/* SOCIAL LINKS */}
           <div>
             <h3 className="mb-4 font-serif text-lg font-bold">Follow Us</h3>
-
-            <div className="flex flex-col gap-3 text-sm text-[#d9cbb0]">
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#e68b5e]"
-              >
+            <div className="flex flex-col gap-3 text-sm text-slate-300">
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#f7931e]">
                 Instagram ↗
               </a>
-
-              <a
-                href={FACEBOOK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#e68b5e]"
-              >
+              <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#f7931e]">
                 Facebook ↗
               </a>
             </div>
           </div>
-
         </div>
 
-        <div className="mx-auto mt-8 max-w-7xl border-t border-[#d7bd8b]/30 pt-6 text-center">
-          <p className="text-xs text-[#cbb995]">
+        <div className="mx-auto mt-8 max-w-7xl border-t border-slate-700 pt-6 text-center">
+          <p className="text-xs text-slate-400">
             © 2024 Stranger To Squad. All rights reserved.
           </p>
         </div>
       </footer>
-
     </main>
   );
 }
