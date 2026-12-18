@@ -4,6 +4,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+const INSTAGRAM_URL = "https://www.instagram.com/strangers.2.squad/";
+const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61597890053013";
+
 const destinations = [
   { name: "Munnar", label: "Hill Station", image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=85" },
   { name: "Ooty", label: "Nature Escape", image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=85" },
@@ -873,6 +876,33 @@ export default function HomePage() {
               </a>
             </div>
 
+            {/* SOCIAL MEDIA - CONTACT */}
+            <div className="mt-6">
+              <p className="mb-3 text-xs font-black uppercase tracking-[0.2em] text-[#a84627]">
+                Follow Our Journey
+              </p>
+
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#a84627] px-5 py-2.5 text-sm font-bold text-[#a84627] transition hover:bg-[#a84627] hover:text-white"
+                >
+                  Instagram ↗
+                </a>
+
+                <a
+                  href={FACEBOOK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#26382c] px-5 py-2.5 text-sm font-bold text-[#26382c] transition hover:bg-[#26382c] hover:text-white"
+                >
+                  Facebook ↗
+                </a>
+              </div>
+            </div>
+
             <a
               href="https://wa.me/918220412985?text=Hi%20Stranger%20To%20Squad%2C%20I%20would%20like%20to%20know%20about%20upcoming%20trips."
               target="_blank"
@@ -954,22 +984,22 @@ export default function HomePage() {
 
             <div className="flex flex-col gap-3 text-sm text-[#d9cbb0]">
               <a
-                href="https://www.instagram.com/strangers.2.squad/"
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-[#e68b5e]"
               >
-                Instagram
+                Instagram ↗
               </a>
 
               <a
-  href="https://www.facebook.com/profile.php?id=61597890053013"
-  target="_blank"
-  rel="noopener noreferrer"
-  className="hover:text-[#e68b5e]"
->
-  Facebook
-</a>
+                href={FACEBOOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#e68b5e]"
+              >
+                Facebook ↗
+              </a>
             </div>
           </div>
 
