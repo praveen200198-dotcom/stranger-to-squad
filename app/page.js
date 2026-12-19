@@ -550,9 +550,11 @@ export default function HomePage() {
 
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
             {destinations.map((place) => (
-              <div
+              <Link
                 key={place.name}
-                className="group relative h-[210px] overflow-hidden rounded-xl border-4 border-slate-100 shadow-md"
+                href={`/destinations/${place.name.toLowerCase()}`}
+                aria-label={`Explore ${place.name} popular places and details`}
+                className="group relative block h-[210px] overflow-hidden rounded-xl border-4 border-slate-100 shadow-md transition duration-300 hover:-translate-y-2 hover:shadow-2xl focus:outline-none focus:ring-4 focus:ring-[#f7931e]"
               >
                 <ImageFallback
                   src={place.image}
@@ -565,8 +567,9 @@ export default function HomePage() {
                     {place.name}
                   </h3>
                   <p className="text-[11px] text-[#fbbf24]">{place.label}</p>
+                  <p className="mt-2 text-xs font-bold text-white">Explore Places →</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -647,6 +650,7 @@ export default function HomePage() {
                     View Details →
                   </span>
                 </div>
+
                 <div className="px-4 py-5 text-center">
                   <h3 className="font-serif text-lg font-black text-[#0b1424]">
                     {item.title}
