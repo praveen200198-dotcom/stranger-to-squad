@@ -279,7 +279,9 @@ export default function HomePage() {
 
           <Link href="/" className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#f7931e] bg-[#f7931e] font-serif text-xl font-bold text-[#0b1424]">
-              SS
+              
+<img src="/logo.png" alt="Stranger To Squad Logo" className="h-12 w-12 object-contain" />
+
             </div>
             <div>
               <h1 className="font-serif text-lg font-black tracking-wide text-white md:text-xl">
@@ -523,12 +525,12 @@ export default function HomePage() {
                       <p>📅 {trip.travelDate || trip.date || "Date to be announced"}</p>
                       <p>₹ {trip.price || trip.tripPrice || "Contact us"}</p>
                     </div>
-                    <Link
-                      href={`/trips/${trip.slug || trip.tripId || ""}`}
-                      className="mt-5 inline-flex w-full justify-center rounded-full bg-[#f7931e] px-5 py-3 text-sm font-bold text-[#0b1424] hover:bg-[#ffad42]"
-                    >
-                      View Trip Details →
-                    </Link>
+                   <Link
+  href={`/trips/${trip.slug || trip.tripId || (trip.tripName || trip.name || trip.destination || "trip").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}
+  className="mt-5 inline-flex w-full justify-center rounded-full bg-[#f28c28] px-5 py-3 text-sm font-bold text-[#0b1424] hover:bg-[#ffad42]"
+>
+  View Trip Details →
+</Link>
                   </div>
                 </article>
               ))}

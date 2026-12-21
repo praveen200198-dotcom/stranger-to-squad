@@ -189,11 +189,11 @@ export default function AllTripsPage() {
                     </div>
 
                     <Link
-                      href={`/trips/${encodeURIComponent(tripSlug)}`}
-                      className="mt-6 flex w-full justify-center rounded-full bg-[#a84627] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#78331e]"
-                    >
-                      View Trip Details →
-                    </Link>
+  href={`/trips/${trip.slug || trip.tripId || (trip.tripName || trip.name || trip.destination || "trip").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}
+  className="mt-6 inline-flex w-full justify-center rounded-full bg-[#f28c28] px-6 py-3 text-sm font-black text-[#111827] transition hover:bg-white"
+>
+  View Trip Details →
+</Link>
 
                   </div>
                 </article>

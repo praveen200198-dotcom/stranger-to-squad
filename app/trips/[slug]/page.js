@@ -2,38 +2,29 @@
 "use client";
 
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-function TripImage({ src, alt }) {
-  const [failed, setFailed] = useState(false);
-
-  if (!src || failed) {
-    return (
-      <div className="flex h-56 w-full items-center justify-center bg-slate-800 text-5xl">
-        🏔️
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={src}
-      alt={alt}
-      onError={() => setFailed(true)}
-      className="h-56 w-full object-cover transition duration-700 group-hover:scale-105"
-    />
-  );
+function formatSlug(value) {
+  return String(value || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
-export default function AllTripsPage() {
-  const [trips, setTrips] = useState([]);
+export default function TripDetailsPage() {
+  const params = useParams();
+  const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
+
+  const [trip, setTrip] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
 
-    async function loadTrips() {
+    async function loadTrip() {
       try {
         const response = await fetch("/api/bookings?type=trips", {
           cache: "no-store",
@@ -42,24 +33,37 @@ export default function AllTripsPage() {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          throw new Error(result.message || "Unable to load trips");
+          throw new Error(result.message || "Unable to load trip");
+        }
+
+        const allTrips = Array.isArray(result.trips)
+          ? result.trips
+          : [];
+
+        const selectedTrip = allTrips.find((item) => {
+          const possibleSlugs = [
+            item.slug,
+            item.tripId,
+            item.tripName,
+            item.name,
+            item.destination,
+          ];
+
+          return possibleSlugs.some(
+            (value) => formatSlug(value) === formatSlug(slug)
+          );
+        });
+
+        if (!selectedTrip) {
+          throw new Error("This trip is not available.");
         }
 
         if (active) {
-          const allTrips = Array.isArray(result.trips)
-            ? result.trips
-            : [];
-
-          setTrips(
-            allTrips.filter(
-              (trip) =>
-                String(trip.status || "Active").toLowerCase() === "active"
-            )
-          );
+          setTrip(selectedTrip);
         }
       } catch (err) {
         if (active) {
-          setError(err.message || "Unable to load trips");
+          setError(err.message || "Unable to load trip details.");
         }
       } finally {
         if (active) {
@@ -68,96 +72,102 @@ export default function AllTripsPage() {
       }
     }
 
-    loadTrips();
+    if (slug) {
+      loadTrip();
+    }
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#0b1424] text-white">
+        <p>Loading trip details...</p>
+      </main>
+    );
+  }
+
+  if (error || !trip) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center bg-[#0b1424] px-5 text-center text-white">
+        <h1 className="text-3xl font-bold">Trip Not Available</h1>
+        <p className="mt-3 text-slate-400">
+          {error || "We could not find this trip."}
+        </p>
+        <Link
+          href="/trips"
+          className="mt-6 rounded-full bg-[#f28c28] px-6 py-3 font-bold text-black"
+        >
+          View All Trips
+        </Link>
+      </main>
+    );
+  }
+
+  const image = trip.image || trip.imageUrl || trip.tripImage || "";
 
   return (
     <main className="min-h-screen bg-[#0b1424] px-5 py-12 text-white md:px-10">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-5xl">
         <Link
-          href="/#trips"
-          className="inline-flex rounded-full border border-white/20 px-5 py-3 text-sm font-bold text-slate-300 transition hover:border-[#f28c28] hover:text-[#f28c28]"
+          href="/"
+          className="inline-flex rounded-full border border-white/20 px-5 py-3 text-sm font-bold text-slate-300 hover:border-[#f28c28] hover:text-[#f28c28]"
         >
           ← Back to Home
         </Link>
 
-        <div className="mb-10 mt-10">
-          <p className="text-xs font-black uppercase tracking-[0.3em] text-[#f28c28]">
-            FIND YOUR NEXT ADVENTURE
-          </p>
+        <div className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[#111e32]">
+          {image ? (
+            <img
+              src={image}
+              alt={trip.tripName || "Trip destination"}
+              className="h-72 w-full object-cover md:h-[450px]"
+            />
+          ) : (
+            <div className="flex h-72 items-center justify-center bg-slate-800 text-7xl">
+              🏔️
+            </div>
+          )}
 
-          <h1 className="mt-3 text-4xl font-black md:text-5xl">
-            All <span className="text-[#f28c28]">Upcoming Trips</span>
-          </h1>
-
-          <p className="mt-4 text-slate-400">
-            Explore all available trips and choose your next journey.
-          </p>
-        </div>
-
-        {loading ? (
-          <p className="py-12 text-center text-slate-400">
-            Loading trips...
-          </p>
-        ) : error ? (
-          <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-6 text-red-300">
-            {error}
-          </div>
-        ) : trips.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-[#111e32] p-10 text-center">
-            <h2 className="text-xl font-bold">
-              No upcoming trips available right now.
-            </h2>
-            <p className="mt-2 text-sm text-slate-400">
-              Please check again soon.
+          <div className="p-6 md:p-10">
+            <p className="text-xs font-black uppercase tracking-[0.3em] text-[#f28c28]">
+              YOUR NEXT ADVENTURE
             </p>
+
+            <h1 className="mt-3 text-3xl font-black md:text-5xl">
+              {trip.tripName || trip.name || "Adventure Trip"}
+            </h1>
+
+            <div className="mt-6 grid gap-4 text-slate-300 sm:grid-cols-2">
+              <p>📍 Destination: {trip.destination || "To be announced"}</p>
+              <p>📅 Date: {trip.travelDate || trip.date || "To be announced"}</p>
+              <p>💰 Price: ₹{trip.price ?? trip.tripPrice ?? "Contact us"}</p>
+              <p>👥 Available seats: {trip.availableSeats ?? "Contact us"}</p>
+            </div>
+
+            {trip.description && (
+              <section className="mt-8 border-t border-white/10 pt-6">
+                <h2 className="text-xl font-bold text-[#f28c28]">
+                  About This Trip
+                </h2>
+                <p className="mt-3 whitespace-pre-line leading-7 text-slate-300">
+                  {trip.description}
+                </p>
+              </section>
+            )}
+
+            <Link
+              href={`/booking?trip=${encodeURIComponent(
+                trip.tripId || trip.slug || slug
+              )}`}
+              className="mt-8 inline-flex w-full justify-center rounded-full bg-[#f28c28] px-7 py-4 font-black text-[#111827] transition hover:bg-white"
+            >
+              Book This Trip →
+            </Link>
           </div>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {trips.map((trip, index) => (
-              <article
-                key={trip.tripId || trip.slug || index}
-                className="group overflow-hidden rounded-2xl border border-white/10 bg-[#111e32] transition hover:-translate-y-1 hover:border-[#f28c28]/60"
-              >
-                <div className="overflow-hidden">
-                  <TripImage
-                    src={trip.image}
-                    alt={trip.tripName || "Travel destination"}
-                  />
-                </div>
-
-                <div className="p-6">
-                  <h2 className="text-xl font-black">
-                    {trip.tripName || "Adventure Trip"}
-                  </h2>
-
-                  <p className="mt-3 text-sm text-slate-400">
-                    📍 {trip.destination || "Destination"}
-                  </p>
-
-                  <p className="mt-2 text-sm text-slate-400">
-                    📅 {trip.travelDate || "Date to be announced"}
-                  </p>
-
-                  <p className="mt-2 text-sm text-slate-400">
-                    💰 ₹{trip.price ?? "Contact us"}
-                  </p>
-
-                  <Link
-                    href={`/trips/${trip.slug || trip.tripId}`}
-                    className="mt-6 inline-flex w-full justify-center rounded-full bg-[#f28c28] px-6 py-3 text-sm font-black text-[#111827] transition hover:bg-white"
-                  >
-                    View Trip Details →
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
+        </div>
       </div>
     </main>
   );
